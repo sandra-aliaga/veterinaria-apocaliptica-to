@@ -1,30 +1,55 @@
-# Veterinaria 2D
+# Pet Survivors
 
-Proyecto final de Teoría de Objetos. Tras el colapso, el veterinario atiende
-mascotas en un consultorio improvisado y sale a buscar suministros. En la
-misión puede cruzarse con animales agresivos y supervivientes hostiles.
-La primera entrega apunta a dos mascotas.
-Cada caso se define en un JSON con su dueño, su mascota, diálogos y uno o más
-suministros con cantidades. Al aceptar la ficha, el veterinario busca esos
-suministros en una misión con oleadas y un arma automática. Al recoger la
-última cantidad necesaria, la pantalla se oscurece y el veterinario vuelve a
-la clínica para completar el tratamiento.
+**Proyecto final de Tecnología de Objetos**
 
-El juego conecta la portada, el consultorio y la misión. Lee del [catálogo
-JSON](datos/README.md) los casos de Mora y Toby y sus reacciones. Cada
-intento genera un campo con obstáculos y suministros, y programa oleadas
-de enemigos. El consultorio procesa el resultado y aplica el cobro o el
-reintento.
+Universidad Nacional de San Agustín de Arequipa · Escuela Profesional de Ingeniería de Sistemas
+
+**Docente.** Diego Alonso Iquira Becerra
+
+**Integrantes**
+
+- Aliaga Chaiña, Sandra Gabriela
+- Alarico Pacheco, Camila Fernanda
+- Soria Soncco, Rodolfo Paul
+- Subia Huancane, Edson Fabricio
+- Yucra Machacca, Mariana Grethel
+
+## Resumen del proyecto
+
+*Pet Survivors* es un videojuego 2D de gestión veterinaria y supervivencia,
+desarrollado en C++17 con raylib. En un consultorio posapocalíptico, el jugador
+conversa con el dueño, examina a la mascota y decide si acepta el caso.
+La ficha clínica determina qué suministros debe recoger en el campo, donde
+debe sortear obstáculos y sobrevivir a oleadas de enemigos. Al reunir las
+cantidades solicitadas, regresa al consultorio para completar el tratamiento,
+cobrar y continuar con la siguiente mascota.
+
+El proyecto incluye dos casos, Mora y Toby. El [catálogo JSON](datos/README.md)
+define los diálogos, retratos, suministros y recompensas de cada ficha. Este
+flujo permite demostrar orientación a objetos en un programa completo. Una
+cola enlazada organiza las atenciones y MVC separa la presentación, las reglas
+del juego y la coordinación de las pantallas. Factory Method se aplica a la
+creación de mascotas, Observer comunica los eventos de la misión y Strategy
+permite variar el comportamiento de los enemigos.
 
 ## Abrir en Qt Creator
 
-1. En Qt Creator, abre [veterinaria.pro](veterinaria.pro) y selecciona un kit
-   de escritorio Qt 5 o Qt 6 con un compilador que soporte C++17.
-2. Cada rol añade sus `.cpp` en `src/`. El proyecto toma las cabeceras de
-   `src/` y también admite `include/` para la estructura de entrega.
-3. En la configuración de ejecución, usa la raíz del repositorio como
-   directorio de trabajo para cargar los JSON de `datos/` y los PNG de `arte/`.
-   Qmake compila `veterinaria` en `bin/` dentro del directorio de compilación.
+1. Prepara raylib una vez para el compilador de tu kit.
+   - **Linux.** Instala raylib con los archivos de desarrollo y comprueba que
+     `pkg-config --modversion raylib` devuelva su versión.
+   - **Windows.** Descarga [raylib 5.5](https://github.com/raysan5/raylib/releases/tag/5.5)
+     para la arquitectura y el compilador de tu kit. Extrae su contenido en
+     `build/dependencias/raylib/` dentro de tu copia, de modo que esa carpeta
+     contenga `include/raylib.h` y `lib/libraylib.a` para MinGW o `lib/raylib.lib`
+     para MSVC. Si ya tienes raylib en otra carpeta, puedes indicar esa ruta con
+     `RAYLIB_DIR` en el entorno de compilación.
+2. Abre [veterinaria.pro](veterinaria.pro) en Qt Creator y selecciona un kit
+   **Desktop** de Qt 5 o Qt 6 con soporte de C++17.
+3. Selecciona la configuración de ejecución **veterinaria** y pulsa **Ctrl+R**.
+   Qmake genera el ejecutable en `bin/` dentro del directorio de compilación.
+   El juego encuentra `datos/` y `arte/` aunque el directorio de trabajo sea ese
+   `bin/`. Puedes dejar los campos **Argumentos** y **Directorio de trabajo**
+   con los valores predeterminados del proyecto.
 
 En Linux se puede configurar y compilar también desde la raíz:
 
@@ -34,11 +59,7 @@ mkdir -p build/qt
 ./build/qt/bin/veterinaria
 ```
 
-Usa `qmake6` en ese comando si tu kit es de Qt 6. La vista requiere raylib.
-En Linux la biblioteca debe ser visible con `pkg-config --exists raylib`. En Windows
-define `RAYLIB_DIR` con la ruta de la distribución de raylib para tu kit.
-Debe contener `include/raylib.h` y `lib/libraylib.a` para MinGW o
-`lib/raylib.lib` para MSVC.
+Usa `qmake6` en ese comando si tu kit es de Qt 6.
 
 Pulsa **Jugar** para abrir la clínica. Usa el ratón para avanzar el diálogo,
 examinar y decidir. En la misión, muévete con **WASD**, toca los suministros
@@ -61,40 +82,6 @@ partida nueva o reiniciada reemplaza el guardado anterior al pulsar
 | [Modelo](src/modelo/README.md) | Carga las fichas, administra la cola, aplica las reglas de clínica y simula la misión. |
 | [Controlador](src/controlador/README.md) | Interpreta las acciones, coordina el paso entre pantallas y decide qué línea de diálogo mostrar. |
 | [Vista](src/vista/README.md) | Lee la entrada y dibuja la ficha, los diálogos, el escenario y el HUD con raylib. |
-
-## Reparto entre cinco personas
-
-| Rol | Entrega | Primera prueba independiente |
-|---|---|---|
-| **1. [Consultorio](src/modelo/clinica/README.md)** | Cola propia, caso activo, reintento, tratamiento y cobro. | Crear dos fichas en C++ y cerrar un caso con un resultado simulado. |
-| **2. [Mapa](src/modelo/mision/mapa/README.md) y [misión](src/modelo/mision/README.md)** | Terreno, oleadas, objetivos, reloj, recolección y resultado del intento. | Usar un combate simulado. Mover su posición hasta los suministros y verificar el resultado. |
-| **3. [Catálogo](src/modelo/catalogo/README.md) y [arte](arte/README.md)** | Fábrica de mascotas, dos [fichas JSON](datos/README.md) y los PNG para la vista. | Cargar fichas en consola y entregar una primera tanda de PNG para probar escala y contraste. |
-| **4. [Combate](src/modelo/mision/combate/README.md)** | Veterinario, arma, enemigos, movimiento, colisiones y daño. | Usar un terreno fijo y crear apariciones manualmente. |
-| **5. [Controlador](src/controlador/README.md) y [vista](src/vista/README.md)** | Clínica, misión, comandos, panel de examen, HUD, pausa, fundido e integración. | Dibujar las pantallas con estados de ejemplo y simular el consultorio y la misión. |
-
-### Qué se entrega entre roles
-
-| De quién a quién | Contrato |
-|---|---|
-| Catálogo → consultorio, a través de integración | `CargaCasos` contiene las fichas válidas; integración las entrega con `Consultorio::recibir()`. |
-| Consultorio → misión, a través del controlador | `PropuestaMision` contiene el ID del caso, los suministros con cantidades y el límite de tiempo. |
-| Mapa → combate, a través de misión | `Terreno` inicia el combate. Incluye la colisión de cada obstáculo. Cada `Aparicion` lleva el tipo y la posición de un enemigo. |
-| Combate → misión | `EstadoCombate` expone la vida y la posición del veterinario, además del estado de enemigos y proyectiles. |
-| Misión → consultorio, a través del controlador | `ResultadoMision` lleva las cantidades recogidas, el desenlace y el motivo si falló. |
-| Controlador ↔ vista | La vista entrega `EntradaCuadro` y dibuja según `EstadoPantalla`. Los PNG y sus rutas llegan desde arte. |
-
-### Orden de integración y entrega
-
-1. Cada rol revisa su README y prueba su parte con los datos o módulos de ejemplo.
-2. El rol 5 conecta la clínica con un caso del catálogo y deja que una misión simulada devuelva un resultado. Comprueba el recorrido desde la llegada y el examen hasta el diálogo de tratamiento y el cobro.
-3. Los roles 2 y 4 conectan mapa, oleadas y combate. El rol 5 sustituye la misión simulada y prueba el reloj, la pausa, la recolección y el fundido.
-4. Integren la segunda ficha y los PNG. La demo debe permitir atender dos casos distintos y mostrar al menos un reintento que conserve la ficha, reinicie el intento y pague una sola vez al completarlo.
-
-El rol 5 deja el comando de compilación y ejecución para Windows y Linux en
-el README cuando el juego se pueda ejecutar. Cada rol define los métodos y
-destructores declarados en las cabeceras de sus módulos. Si una cabecera
-compartida necesita un cambio, revisarlo con quienes la consumen antes de
-integrarlo.
 
 ## Ramas, CI y entregas
 
@@ -552,3 +539,37 @@ classDiagram
     Combate ..> Arma : usa e implementara su propiedad
     Arma <|-- ArmaBase
 ```
+
+## Reparto entre cinco personas
+
+| Rol | Entrega | Primera prueba independiente |
+|---|---|---|
+| **1. [Consultorio](src/modelo/clinica/README.md)** | Cola propia, caso activo, reintento, tratamiento y cobro. | Crear dos fichas en C++ y cerrar un caso con un resultado simulado. |
+| **2. [Mapa](src/modelo/mision/mapa/README.md) y [misión](src/modelo/mision/README.md)** | Terreno, oleadas, objetivos, reloj, recolección y resultado del intento. | Usar un combate simulado. Mover su posición hasta los suministros y verificar el resultado. |
+| **3. [Catálogo](src/modelo/catalogo/README.md) y [arte](arte/README.md)** | Fábrica de mascotas, dos [fichas JSON](datos/README.md) y los PNG para la vista. | Cargar fichas en consola y entregar una primera tanda de PNG para probar escala y contraste. |
+| **4. [Combate](src/modelo/mision/combate/README.md)** | Veterinario, arma, enemigos, movimiento, colisiones y daño. | Usar un terreno fijo y crear apariciones manualmente. |
+| **5. [Controlador](src/controlador/README.md) y [vista](src/vista/README.md)** | Clínica, misión, comandos, panel de examen, HUD, pausa, fundido e integración. | Dibujar las pantallas con estados de ejemplo y simular el consultorio y la misión. |
+
+### Qué se entrega entre roles
+
+| De quién a quién | Contrato |
+|---|---|
+| Catálogo → consultorio, a través de integración | `CargaCasos` contiene las fichas válidas; integración las entrega con `Consultorio::recibir()`. |
+| Consultorio → misión, a través del controlador | `PropuestaMision` contiene el ID del caso, los suministros con cantidades y el límite de tiempo. |
+| Mapa → combate, a través de misión | `Terreno` inicia el combate. Incluye la colisión de cada obstáculo. Cada `Aparicion` lleva el tipo y la posición de un enemigo. |
+| Combate → misión | `EstadoCombate` expone la vida y la posición del veterinario, además del estado de enemigos y proyectiles. |
+| Misión → consultorio, a través del controlador | `ResultadoMision` lleva las cantidades recogidas, el desenlace y el motivo si falló. |
+| Controlador ↔ vista | La vista entrega `EntradaCuadro` y dibuja según `EstadoPantalla`. Los PNG y sus rutas llegan desde arte. |
+
+### Orden de integración y entrega
+
+1. Cada rol revisa su README y prueba su parte con los datos o módulos de ejemplo.
+2. El rol 5 conecta la clínica con un caso del catálogo y deja que una misión simulada devuelva un resultado. Comprueba el recorrido desde la llegada y el examen hasta el diálogo de tratamiento y el cobro.
+3. Los roles 2 y 4 conectan mapa, oleadas y combate. El rol 5 sustituye la misión simulada y prueba el reloj, la pausa, la recolección y el fundido.
+4. Integren la segunda ficha y los PNG. La demo debe permitir atender dos casos distintos y mostrar al menos un reintento que conserve la ficha, reinicie el intento y pague una sola vez al completarlo.
+
+El rol 5 deja el comando de compilación y ejecución para Windows y Linux en
+el README cuando el juego se pueda ejecutar. Cada rol define los métodos y
+destructores declarados en las cabeceras de sus módulos. Si una cabecera
+compartida necesita un cambio, revisarlo con quienes la consumen antes de
+integrarlo.

@@ -21,21 +21,35 @@
 
 namespace {
 
-constexpr char directorio_arte[] = "arte";
+bool contiene_recursos(const std::filesystem::path& directorio) {
+    std::error_code error;
+    return std::filesystem::is_directory(
+               directorio / veterinaria::configuracion_juego::directorio_casos, error) &&
+           std::filesystem::is_directory(directorio / "arte", error);
+}
 
-void usar_recursos_del_ejecutable() {
-    namespace ajustes = veterinaria::configuracion_juego;
-    const auto directorio = std::filesystem::u8path(GetApplicationDirectory());
+void ubicar_recursos() {
+    const auto directorio_ejecutable = std::filesystem::u8path(GetApplicationDirectory());
 
-    if (std::filesystem::is_directory(directorio / ajustes::directorio_casos) &&
-        std::filesystem::is_directory(directorio / directorio_arte)) {
-        std::error_code error;
-        std::filesystem::current_path(directorio, error);
-
-        if (error) {
-            throw std::runtime_error("No se pudo abrir la carpeta de recursos del juego.");
-        }
+    if (contiene_recursos(directorio_ejecutable)) {
+        std::filesystem::current_path(directorio_ejecutable);
+        return;
     }
+
+    if (contiene_recursos(std::filesystem::current_path())) {
+        return;
+    }
+
+#ifdef VETERINARIA_RECURSOS
+    const auto directorio_proyecto = std::filesystem::u8path(VETERINARIA_RECURSOS);
+
+    if (contiene_recursos(directorio_proyecto)) {
+        std::filesystem::current_path(directorio_proyecto);
+        return;
+    }
+#endif
+
+    throw std::runtime_error("No se encontraron las carpetas datos y arte del juego.");
 }
 
 } // namespace
@@ -43,7 +57,7 @@ void usar_recursos_del_ejecutable() {
 int main() try {
     namespace ajustes = veterinaria::configuracion_juego;
 
-    usar_recursos_del_ejecutable();
+    ubicar_recursos();
 
     const veterinaria::FabricaMascotasBase fabrica_mascotas;
     const veterinaria::CatalogoCasosJson catalogo(fabrica_mascotas);
