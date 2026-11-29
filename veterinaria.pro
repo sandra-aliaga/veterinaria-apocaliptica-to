@@ -9,6 +9,8 @@ DISTFILES += README.md $$files("$$PWD/src/README.md", true) datos/README.md arte
 DISTFILES += arte/fuentes/Handjet.ttf arte/fuentes/OFL-Handjet.txt
 DISTFILES += arte/fuentes/PixelifySans.ttf arte/fuentes/OFL-PixelifySans.txt
 
+DISTFILES += arte/audio/boton.wav arte/audio/refugio.wav arte/audio/generar_audio.py
+
 DESTDIR = "$$OUT_PWD/bin"
 
 # Permite compilar modulos antes de integrar el punto de entrada.
@@ -24,9 +26,11 @@ exists("$$PWD/src/main.cpp") {
 }
 
 contains(CONFIG, usar_raylib) {
+    DEFINES += $$shell_quote("VETERINARIA_RECURSOS=u8\"$$PWD\"")
+
     win32 {
         isEmpty(RAYLIB_DIR): RAYLIB_DIR = $$(RAYLIB_DIR)
-        isEmpty(RAYLIB_DIR): error(Indica RAYLIB_DIR con las carpetas include y lib de raylib.)
+        isEmpty(RAYLIB_DIR): RAYLIB_DIR = "$$PWD/build/dependencias/raylib"
         !exists("$$RAYLIB_DIR/include/raylib.h"): error(Falta include/raylib.h en RAYLIB_DIR.)
         INCLUDEPATH += "$$RAYLIB_DIR/include"
 
