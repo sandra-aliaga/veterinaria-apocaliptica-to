@@ -32,6 +32,20 @@ del juego y la coordinación de las pantallas. Factory Method se aplica a la
 creación de mascotas, Observer comunica los eventos de la misión y Strategy
 permite variar el comportamiento de los enemigos.
 
+## Capturas de pantalla
+
+| Portada | Examen clínico (Mora) |
+|---|---|
+| ![Portada de Pet Survivors](docs/capturas/01_portada.png) | ![Ficha clínica de Mora](docs/capturas/02_ficha_mora.png) |
+
+| Exploración y HUD | Pausa y guardado de progreso |
+|---|---|
+| ![Exploración en campo abierto](docs/capturas/03_exploracion.png) | ![Menú de pausa y guardado](docs/capturas/04_pausa_guardado.png) |
+
+| Tratamiento y cobro | Siguiente caso (Toby) |
+|---|---|
+| ![Tratamiento de Mora con saldo actualizado](docs/capturas/05_tratamiento_mora.png) | ![Ingreso de Toby conservando el saldo](docs/capturas/06_siguiente_caso_toby.png) |
+
 ## Abrir en Qt Creator
 
 1. Prepara raylib una vez para el compilador de tu kit.
